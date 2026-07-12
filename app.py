@@ -8,14 +8,16 @@ app = Flask(__name__)
 app.config.from_object(Config)
 limiter = Limiter(app=app, key_func=get_remote_address, default_limits=["30 per minute"])
 
-WORKER_URL = os.getenv('WORKER_URL')
-WORKER_TOKEN = os.getenv('WORKER_TOKEN')
 DOMAIN = "gianagni.my.id"
 
-WORKER_HEADERS = {
-    'X-Worker-Token': WORKER_TOKEN,
-    'Content-Type': 'application/json'
-}
+def get_worker_headers():
+    return {
+        'X-Worker-Token': os.getenv('WORKER_TOKEN'),
+        'Content-Type': 'application/json'
+    }
+
+def get_worker_url():
+    return os.getenv('WORKER_URL')
 
 def random_local():
     return ''.join(random.choices(string.ascii_lowercase + string.digits, k=12))
@@ -50,7 +52,7 @@ def api_create():
         local = random_local()
     email = f"{local}@{DOMAIN}"
     try:
-        requests.post(f"{WORKER_URL}/api/register?email={email}", headers=WORKER_HEADERS, timeout=10)
+        requests.post(f"{get_worker_url()}/api/register?email={email}", headers=get_worker_headers(), timeout=10)
     except:
         pass
     return jsonify({"email": email})
@@ -62,7 +64,7 @@ def api_inbox():
     if not email:
         return jsonify({"error": "Email tidak valid"}), 400
     try:
-        resp = requests.get(f"{WORKER_URL}/api/inbox?email={email}", headers=WORKER_HEADERS, timeout=10)
+        resp = requests.get(f"{get_worker_url()}/api/inbox?email={email}", headers=get_worker_headers(), timeout=10)
         return jsonify(resp.json())
     except:
         return jsonify({"error": "Gagal mengambil inbox"}), 502
@@ -74,7 +76,7 @@ def api_message(msg_id):
     if not email:
         return jsonify({"error": "Unauthorized"}), 401
     try:
-        resp = requests.get(f"{WORKER_URL}/api/message?email={email}&id={msg_id}", headers=WORKER_HEADERS, timeout=10)
+        resp = requests.get(f"{get_worker_url()}/api/message?email={email}&id={msg_id}", headers=get_worker_headers(), timeout=10)
         return jsonify(resp.json())
     except:
         return jsonify({"error": "Message not found"}), 404

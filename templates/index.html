@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEMP MAIL</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --yellow: #FFEB3B;
+            --pink: #FF0088;
+            --black: #000;
+            --white: #fff;
+            --gray-bg: #f0f0f0;
+            --gray-hover: #e8e8e8;
+            --border: 3px solid #000;
+            --border-thick: 4px solid #000;
+            --shadow-sm: 3px 3px 0 #000;
+            --shadow-md: 5px 5px 0 #000;
+            --shadow-lg: 8px 8px 0 #000;
+            --sidebar-w: 240px;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--gray-bg);
+            color: var(--black);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ─── TOPBAR ─── */
+        .topbar {
+            background: var(--yellow);
+            border-bottom: var(--border-thick);
+            padding: 0 16px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        .topbar-logo {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            white-space: nowrap;
+        }
+        .topbar-logo span { color: var(--pink); }
+
+        .topbar-email-display {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--white);
+            border: var(--border);
+            padding: 6px 12px;
+            max-width: 440px;
+            box-shadow: var(--shadow-sm);
+        }
+        .topbar-email-display input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-family: var(--font-body);
+            font-size: 13px;
+            font-weight: 500;
+            background: transparent;
+            min-width: 0;
+        }
+        .topbar-email-display .copy-btn {
+            background: var(--black);
+            color: var(--white);
+            border: none;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: var(--font-display);
+            letter-spacing: 0.5px;
+            flex-shrink: 0;
+        }
+        .topbar-email-display .copy-btn:hover { background: var(--pink); }
+
+        .topbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .refresh-btn {
+            background: var(--white);
+            border: var(--border);
+            padding: 6px 10px;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+        }
+        .refresh-btn:hover { transform: translate(-2px,-2px); box-shadow: var(--shadow-md); }
+        .refresh-btn.spinning { animation: spin 0.6s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ─── MAIN LAYOUT ─── */
+        .app-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ─── SIDEBAR ─── */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--white);
+            border-right: var(--border-thick);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-generate {
+            padding: 16px;
+            border-bottom: var(--border);
+        }
+        .generate-btn {
+            width: 100%;
+            background: var(--pink);
+            color: var(--white);
+            border: var(--border-thick);
+            padding: 14px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: var(--font-display);
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .generate-btn:hover:not(:disabled) {
+            transform: translate(-3px, -3px);
+            box-shadow: var(--shadow-lg);
+        }
+        .generate-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .generate-btn .btn-icon { font-size: 18px; }
+
+        .sidebar-section {
+            padding: 16px;
+            border-bottom: var(--border);
+        }
+        .sidebar-label {
+            font-family: var(--font-display);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: var(--font-display);
+            transition: background 0.1s;
+        }
+        .nav-item:hover { background: var(--gray-hover); border-color: var(--black); }
+        .nav-item.active {
+            background: var(--yellow);
+            border: var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+        .nav-item .nav-icon { font-size: 16px; }
+        .nav-badge {
+            margin-left: auto;
+            background: var(--pink);
+            color: var(--white);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border: 2px solid var(--black);
+        }
+
+        .sidebar-cek {
+            padding: 16px;
+        }
+        .cek-input {
+            width: 100%;
+            padding: 10px;
+            font-size: 12px;
+            font-family: var(--font-body);
+            border: var(--border);
+            outline: none;
+            margin-bottom: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+        .cek-input:focus { box-shadow: 5px 5px 0 var(--pink); }
+        .cek-btn {
+            width: 100%;
+            background: var(--black);
+            color: var(--white);
+            border: var(--border);
+            padding: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            font-family: var(--font-display);
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .cek-btn:hover { background: var(--pink); }
+
+        /* ─── INBOX PANEL ─── */
+        .inbox-panel {
+            width: 320px;
+            border-right: var(--border-thick);
+            background: var(--white);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .inbox-header {
+            padding: 14px 16px;
+            border-bottom: var(--border);
+            background: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .inbox-header h2 {
+            font-family: var(--font-display);
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .inbox-count {
+            background: var(--pink);
+            color: var(--white);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border: 2px solid var(--black);
+            font-family: var(--font-display);
+        }
+
+        .inbox-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+        .inbox-list::-webkit-scrollbar { width: 4px; }
+        .inbox-list::-webkit-scrollbar-thumb { background: var(--black); }
+
+        .inbox-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            gap: 8px;
+            color: #888;
+            padding: 32px 16px;
+            text-align: center;
+        }
+        .inbox-empty .empty-icon { font-size: 40px; }
+        .inbox-empty p { font-size: 13px; font-weight: 500; }
+        .inbox-empty small { font-size: 11px; }
+
+        .inbox-item {
+            padding: 16px;
+            border-bottom: var(--border);
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+        .inbox-item:hover { background: var(--gray-hover); }
+        .inbox-item.active { background: var(--yellow); border-left: 4px solid var(--pink); }
+        .inbox-item.unread .msg-subject { font-weight: 700; }
+        .msg-from {
+            font-size: 12px;
+            font-weight: 600;
+            font-family: var(--font-display);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .msg-subject {
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .msg-time {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* ─── MESSAGE PANEL ─── */
+        .message-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .message-placeholder {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: #888;
+            background: var(--gray-bg);
+        }
+        .message-placeholder .big-icon { font-size: 64px; }
+        .message-placeholder h3 {
+            font-family: var(--font-display);
+            font-size: 20px;
+            color: #333;
+        }
+        .message-placeholder p { font-size: 13px; }
+
+        .message-view {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .message-header-bar {
+            padding: 16px 24px;
+            border-bottom: var(--border-thick);
+            background: var(--white);
+            flex-shrink: 0;
+        }
+        .message-subject {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .message-meta {
+            margin-top: 10px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .meta-item {
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #555;
+        }
+        .meta-item strong {
+            color: var(--black);
+            font-weight: 600;
+        }
+        .meta-badge {
+            background: var(--yellow);
+            border: 2px solid var(--black);
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: var(--font-display);
+        }
+
+        .message-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            background: var(--gray-bg);
+        }
+        .message-body::-webkit-scrollbar { width: 4px; }
+        .message-body::-webkit-scrollbar-thumb { background: var(--black); }
+
+        .message-body-inner {
+            background: var(--white);
+            border: var(--border-thick);
+            box-shadow: var(--shadow-md);
+            padding: 32px;
+            max-width: 720px;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+        .message-body-inner pre {
+            white-space: pre-wrap;
+            font-family: var(--font-body);
+            font-size: 14px;
+        }
+        .message-body-inner a,
+        .message-body-inner a:link,
+        .message-body-inner a:visited,
+        .message-body-inner pre a,
+        .message-body-inner pre a:link,
+        .message-body-inner pre a:visited {
+            color: #1a73e8 !important;
+            font-weight: 600 !important;
+            text-decoration: underline !important;
+            cursor: pointer !important;
+            word-break: break-all;
+        }
+        .message-body-inner a:hover,
+        .message-body-inner pre a:hover {
+            color: #0d47a1 !important;
+        }
+
+        /* ─── TOAST ─── */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--black);
+            color: var(--white);
+            padding: 12px 24px;
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 700;
+            border: var(--border);
+            box-shadow: var(--shadow-md);
+            z-index: 999;
+            transition: transform 0.25s ease;
+            white-space: nowrap;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.success { background: var(--black); border-left: 6px solid var(--pink); }
+
+        /* ─── LOADING STATES ─── */
+        .loader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            gap: 8px;
+        }
+        .dot-loader {
+            display: flex;
+            gap: 4px;
+        }
+        .dot-loader span {
+            width: 6px; height: 6px;
+            background: var(--pink);
+            border: 2px solid var(--black);
+            animation: bounce 0.8s infinite;
+        }
+        .dot-loader span:nth-child(2) { animation-delay: 0.15s; }
+        .dot-loader span:nth-child(3) { animation-delay: 0.3s; }
+        @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+        /* ─── MOBILE ─── */
+        @media (max-width: 768px) {
+            body { overflow: auto; }
+            .app-body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; border-right: none; border-bottom: var(--border-thick); }
+            .inbox-panel { width: 100%; border-right: none; border-bottom: var(--border-thick); }
+            .message-panel { min-height: 400px; }
+            .topbar-email-display { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+    <div class="topbar-logo">TEMP<span>MAIL</span></div>
+    <div class="topbar-email-display" id="topbarEmailDisplay" style="display:none;">
+        <input type="text" id="topbarEmail" readonly>
+        <button class="copy-btn" onclick="copyEmail()">COPY</button>
+    </div>
+    <div class="topbar-right">
+        <button class="refresh-btn" onclick="manualRefresh()" title="Refresh inbox">↻</button>
+    </div>
+</header>
+
+<div class="app-body">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-generate">
+            <div style="display:flex; margin-bottom:10px; border:4px solid #000; box-shadow:5px 5px 0 #000;">
+                <input type="text" id="customLocal" placeholder="nama kamu"
+                    style="flex:1; padding:10px 12px; font-size:13px; border:none; outline:none; min-width:0; font-family:Inter,sans-serif;"
+                    onkeydown="if(event.key==='Enter') createEmail()"
+                    oninput="this.value=this.value.replace(/[^a-z0-9._-]/gi,'').toLowerCase()">
+                <span style="padding:10px 8px; font-size:11px; font-weight:700; background:#f0f0f0; border-left:3px solid #000; white-space:nowrap; display:flex; align-items:center; font-family:'Space Grotesk',sans-serif;">@gianagni.my.id</span>
+            </div>
+            <button class="generate-btn" onclick="createEmail()" id="generateBtn">
+                <span class="btn-icon">✦</span>
+                <span id="generateBtnText">BUAT EMAIL</span>
+            </button>
+            <div style="font-size:10px; color:#888; margin-top:6px;">Kosongkan untuk nama random</div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-label">Navigasi</div>
+            <div class="sidebar-nav">
+                <div class="nav-item active" onclick="showInbox()">
+                    <span class="nav-icon">📥</span>
+                    <span>Inbox</span>
+                    <span class="nav-badge" id="navBadge" style="display:none;">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-cek">
+            <div class="sidebar-label">Cek inbox email lain</div>
+            <input class="cek-input" type="text" id="searchEmail" placeholder="email@domain.com"
+                onkeydown="if(event.key==='Enter') searchInbox()">
+            <button class="cek-btn" onclick="searchInbox()">CEK INBOX</button>
+        </div>
+    </aside>
+
+    <!-- INBOX PANEL -->
+    <section class="inbox-panel">
+        <div class="inbox-header">
+            <h2>INBOX</h2>
+            <span class="inbox-count" id="inboxCount" style="display:none;">0</span>
+        </div>
+        <div class="inbox-list" id="inboxList">
+            <div class="inbox-empty">
+                <div class="empty-icon">📭</div>
+                <p>Belum ada email</p>
+                <small>Generate email dulu, lalu inbox akan muncul di sini</small>
+            </div>
+        </div>
+    </section>
+
+    <!-- MESSAGE PANEL -->
+    <main class="message-panel" id="messagePanel">
+        <div class="message-placeholder" id="messagePlaceholder">
+            <div class="big-icon">✉️</div>
+            <h3>Pilih email untuk dibaca</h3>
+            <p>Email yang kamu klik akan muncul di sini</p>
+        </div>
+        <div class="message-view" id="messageView" style="display:none;">
+            <div class="message-header-bar">
+                <div class="message-subject" id="msgSubject"></div>
+                <div class="message-meta" id="msgMeta"></div>
+            </div>
+            <div class="message-body">
+                <div class="message-body-inner" id="msgBody"></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+    let currentEmail = null;
+    let activeMessageId = null;
+    let refreshInterval = null;
+    let readIds = new Set();
+
+    // ─── TOAST ───
+    function showToast(msg, type = 'default') {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = `toast show ${type}`;
+        setTimeout(() => t.className = 'toast', 2500);
+    }
+
+    // ─── GENERATE EMAIL ───
+    async function createEmail() {
+        const btn = document.getElementById('generateBtn');
+        const btnText = document.getElementById('generateBtnText');
+        const customLocal = document.getElementById('customLocal').value.trim();
+
+        // Validasi: hanya huruf, angka, titik, underscore, strip
+        if (customLocal && !/^[a-z0-9._-]+$/.test(customLocal)) {
+            return showToast('Nama hanya boleh huruf, angka, titik, atau strip.');
+        }
+
+        btn.disabled = true;
+        btnText.textContent = 'GENERATING...';
+
+        try {
+            const body = customLocal ? JSON.stringify({ local: customLocal }) : '{}';
+            const resp = await fetch('/api/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body
+            });
+            const data = await resp.json();
+            if (data.error) throw new Error(data.error);
+
+            currentEmail = data.email;
+            setActiveEmail(currentEmail);
+            showToast('✦ Email berhasil dibuat!', 'success');
+
+            clearInterval(refreshInterval);
+            refreshInterval = setInterval(loadInbox, 10000);
+            loadInbox();
+        } catch(e) {
+            showToast(e.message || 'Gagal generate email. Coba lagi.');
+        }
+        btn.disabled = false;
+        btnText.textContent = 'BUAT EMAIL';
+    }
+
+    // ─── SET ACTIVE EMAIL (update topbar + search field) ───
+    function setActiveEmail(email) {
+        document.getElementById('topbarEmail').value = email;
+        document.getElementById('topbarEmailDisplay').style.display = 'flex';
+        document.getElementById('searchEmail').value = email;
+    }
+
+    // ─── COPY EMAIL ───
+    function copyEmail() {
+        const v = document.getElementById('topbarEmail').value;
+        if (!v) return;
+        navigator.clipboard.writeText(v).then(() => showToast('✅ Email dicopy!', 'success'))
+            .catch(() => { document.getElementById('topbarEmail').select(); document.execCommand('copy'); showToast('✅ Email dicopy!', 'success'); });
+    }
+
+    // ─── SEARCH INBOX ───
+    function searchInbox() {
+        const email = document.getElementById('searchEmail').value.trim();
+        if (!email) return showToast('Masukkan email dulu.');
+        currentEmail = email;
+        setActiveEmail(email);
+
+        clearInterval(refreshInterval);
+        refreshInterval = setInterval(loadInbox, 10000);
+        loadInbox();
+    }
+
+    function showInbox() {}
+
+    function manualRefresh() {
+        const btn = document.querySelector('.refresh-btn');
+        btn.classList.add('spinning');
+        loadInbox().finally(() => setTimeout(() => btn.classList.remove('spinning'), 500));
+    }
+
+    // ─── LOAD INBOX ───
+    async function loadInbox() {
+        if (!currentEmail) return;
+        try {
+            const resp = await fetch(`/api/inbox?email=${encodeURIComponent(currentEmail)}`);
+            if (!resp.ok) throw new Error();
+            const messages = await resp.json();
+            renderInbox(messages);
+        } catch(e) {
+            // silent fail on auto-refresh
+        }
+    }
+
+    function renderInbox(messages) {
+        const list = document.getElementById('inboxList');
+        const count = document.getElementById('inboxCount');
+        const badge = document.getElementById('navBadge');
+
+        const unreadCount = messages.filter(m => !readIds.has(m.id)).length;
+
+        if (messages.length === 0) {
+            list.innerHTML = `
+                <div class="inbox-empty">
+                    <div class="empty-icon">📭</div>
+                    <p>Inbox kosong</p>
+                    <small>Email masuk akan otomatis muncul di sini</small>
+                </div>`;
+            count.style.display = 'none';
+            badge.style.display = 'none';
+            return;
+        }
+
+        count.textContent = messages.length;
+        count.style.display = 'inline';
+
+        if (unreadCount > 0) {
+            badge.textContent = unreadCount;
+            badge.style.display = 'inline';
+        } else {
+            badge.style.display = 'none';
+        }
+
+        list.innerHTML = messages.map(msg => {
+            const isUnread = !readIds.has(msg.id);
+            const isActive = msg.id === activeMessageId;
+            const time = new Date(msg.created_at);
+            const timeStr = isToday(time)
+                ? time.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+                : time.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+
+            return `
+                <div class="inbox-item ${isActive ? 'active' : ''} ${isUnread ? 'unread' : ''}"
+                    onclick="loadMessage('${msg.id}')">
+                    <div class="msg-from">${escapeHtml(msg.from || '(no sender)')}</div>
+                    <div class="msg-subject">${escapeHtml(msg.subject || '(no subject)')}</div>
+                    <div class="msg-time">${timeStr}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function isToday(date) {
+        const now = new Date();
+        return date.getDate() === now.getDate() &&
+            date.getMonth() === now.getMonth() &&
+            date.getFullYear() === now.getFullYear();
+    }
+
+    // ─── LOAD MESSAGE ───
+    async function loadMessage(msgId) {
+        activeMessageId = msgId;
+        readIds.add(msgId);
+
+        // re-render inbox to update active + unread state
+        const resp0 = await fetch(`/api/inbox?email=${encodeURIComponent(currentEmail)}`);
+        if (resp0.ok) renderInbox(await resp0.json());
+
+        document.getElementById('messagePlaceholder').style.display = 'none';
+        document.getElementById('messageView').style.display = 'flex';
+
+        document.getElementById('msgSubject').textContent = 'Memuat...';
+        document.getElementById('msgMeta').innerHTML = '';
+        document.getElementById('msgBody').innerHTML = `<div class="loader"><div class="dot-loader"><span></span><span></span><span></span></div></div>`;
+
+        try {
+            const resp = await fetch(`/api/message/${msgId}?email=${encodeURIComponent(currentEmail)}`);
+            const msg = await resp.json();
+
+            document.getElementById('msgSubject').textContent = msg.subject || '(no subject)';
+
+            const date = new Date(msg.created_at);
+            document.getElementById('msgMeta').innerHTML = `
+                <div class="meta-item"><strong>Dari:</strong> <span class="meta-badge">${escapeHtml(msg.from)}</span></div>
+                <div class="meta-item"><strong>Waktu:</strong> ${date.toLocaleString('id-ID', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
+            `;
+
+            let content = '';
+            if (msg.html && msg.html.trim()) {
+                content = msg.html;
+            } else if (msg.text) {
+                // Escape dulu, lalu convert URL jadi link biru (termasuk format [url] dan url biasa)
+                const escaped = escapeHtml(msg.text);
+                const linked = escaped
+                    // Format [https://...] — hapus kurung siku, jadiin link
+                    .replace(/\[(https?:\/\/[^\]]+)\]/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')
+                    // URL biasa tanpa kurung
+                    .replace(/(?<!\href=")(https?:\/\/[^\s<>"]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+                content = `<pre style="white-space:pre-wrap;">${linked}</pre>`;
+            } else {
+                content = '<em style="color:#888;">Tidak ada konten.</em>';
+            }
+
+            document.getElementById('msgBody').innerHTML = content;
+
+            // Force all links: blue + open in new tab
+            document.querySelectorAll('#msgBody a').forEach(a => {
+                a.style.setProperty('color', '#1a73e8', 'important');
+                a.style.setProperty('text-decoration', 'underline', 'important');
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                // Fallback: if href missing but there's an onclick, keep it
+                if (!a.href || a.href === '#') {
+                    a.style.cursor = 'pointer';
+                }
+            });
+
+        } catch(e) {
+            document.getElementById('msgBody').innerHTML = '<em style="color:#888;">Gagal memuat email.</em>';
+        }
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+</script>
+</body>
+</html>

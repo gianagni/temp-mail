@@ -773,24 +773,20 @@
             const msgBody = document.getElementById('msgBody');
 
             if (msg.html && msg.html.trim()) {
-                // Render HTML di sandboxed iframe — XSS aman
-                msgBody.innerHTML = '<iframe id="emailFrame" sandbox="allow-popups allow-popups-to-escape-sandbox" style="width:100%;border:none;min-height:400px;" title="Email content"></iframe>';
-                const frame = document.getElementById('emailFrame');
-                const doc = frame.contentDocument || frame.contentWindow.document;
-                doc.open();
-                doc.write(`<!DOCTYPE html><html><head>
-                    <base target="_blank">
-                    <style>
-                        body { font-family: Arial, sans-serif; font-size: 14px; line-height: 1.7; padding: 8px; margin: 0; }
-                        a { color: #1a73e8 !important; text-decoration: underline !important; }
-                        img { max-width: 100%; height: auto; }
-                    </style>
-                </head><body>${msg.html}</body></html>`);
-                doc.close();
-                // Auto-resize iframe ke tinggi konten
-                frame.onload = () => {
-                    try { frame.style.height = frame.contentDocument.body.scrollHeight + 'px'; } catch(e) {}
-                };
+                // Render HTML langsung dengan link override
+                msgBody.innerHTML = msg.html;
+                // Force semua link buka di tab baru + biru
+                msgBody.querySelectorAll('a').forEach(a => {
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    a.style.setProperty('color', '#1a73e8', 'important');
+                    a.style.setProperty('text-decoration', 'underline', 'important');
+                });
+                // Fix gambar broken
+                msgBody.querySelectorAll('img').forEach(img => {
+                    img.style.maxWidth = '100%';
+                    img.style.height = 'auto';
+                });
             } else if (msg.text) {
                 const escaped = escapeHtml(msg.text);
                 const linked = escaped

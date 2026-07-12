@@ -721,7 +721,8 @@
 
             return `
                 <div class="inbox-item ${isActive ? 'active' : ''} ${isUnread ? 'unread' : ''}"
-                    onclick="loadMessage('${msg.id}')">
+                    data-email="${currentEmail}"
+                    onclick="loadMessage('${msg.id}', this.dataset.email)">
                     <div class="msg-from">${escapeHtml(msg.from || '(no sender)')}</div>
                     <div class="msg-subject">${escapeHtml(msg.subject || '(no subject)')}</div>
                     <div class="msg-time">${timeStr}</div>
@@ -738,12 +739,13 @@
     }
 
     // ─── LOAD MESSAGE ───
-    async function loadMessage(msgId) {
+    async function loadMessage(msgId, emailOverride) {
+        const emailToUse = emailOverride || currentEmail;
         activeMessageId = msgId;
         readIds.add(msgId);
 
         // re-render inbox to update active + unread state
-        const resp0 = await fetch(`/api/inbox?email=${encodeURIComponent(currentEmail)}`);
+        const resp0 = await fetch(`/api/inbox?email=${encodeURIComponent(emailToUse)}`);
         if (resp0.ok) {
             const inboxData = await resp0.json();
             if (Array.isArray(inboxData)) renderInbox(inboxData);
@@ -757,7 +759,7 @@
         document.getElementById('msgBody').innerHTML = `<div class="loader"><div class="dot-loader"><span></span><span></span><span></span></div></div>`;
 
         try {
-            const resp = await fetch(`/api/message/${msgId}?email=${encodeURIComponent(currentEmail)}`);
+            const resp = await fetch(`/api/message/${msgId}?email=${encodeURIComponent(emailToUse)}`);
             const msg = await resp.json();
 
             document.getElementById('msgSubject').textContent = msg.subject || '(no subject)';

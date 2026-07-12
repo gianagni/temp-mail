@@ -714,7 +714,7 @@
         list.innerHTML = messages.map(msg => {
             const isUnread = !readIds.has(msg.id);
             const isActive = msg.id === activeMessageId;
-            const time = new Date(msg.created_at);
+            const time = new Date(msg.createdAt || msg.created_at);
             const timeStr = isToday(time)
                 ? time.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
                 : time.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
@@ -759,41 +759,48 @@
 
             document.getElementById('msgSubject').textContent = msg.subject || '(no subject)';
 
-            const date = new Date(msg.created_at);
+            const date = new Date(msg.createdAt || msg.created_at);
             document.getElementById('msgMeta').innerHTML = `
                 <div class="meta-item"><strong>Dari:</strong> <span class="meta-badge">${escapeHtml(msg.from)}</span></div>
                 <div class="meta-item"><strong>Waktu:</strong> ${date.toLocaleString('id-ID', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
             `;
 
-            let content = '';
+            const msgBody = document.getElementById('msgBody');
+
             if (msg.html && msg.html.trim()) {
-                content = msg.html;
+                // Render HTML di sandboxed iframe — XSS aman
+                msgBody.innerHTML = '<iframe id="emailFrame" sandbox="allow-popups allow-popups-to-escape-sandbox" style="width:100%;border:none;min-height:400px;" title="Email content"></iframe>';
+                const frame = document.getElementById('emailFrame');
+                const doc = frame.contentDocument || frame.contentWindow.document;
+                doc.open();
+                doc.write(`<!DOCTYPE html><html><head>
+                    <base target="_blank">
+                    <style>
+                        body { font-family: Arial, sans-serif; font-size: 14px; line-height: 1.7; padding: 8px; margin: 0; }
+                        a { color: #1a73e8 !important; text-decoration: underline !important; }
+                        img { max-width: 100%; height: auto; }
+                    </style>
+                </head><body>${msg.html}</body></html>`);
+                doc.close();
+                // Auto-resize iframe ke tinggi konten
+                frame.onload = () => {
+                    try { frame.style.height = frame.contentDocument.body.scrollHeight + 'px'; } catch(e) {}
+                };
             } else if (msg.text) {
-                // Escape dulu, lalu convert URL jadi link biru (termasuk format [url] dan url biasa)
                 const escaped = escapeHtml(msg.text);
                 const linked = escaped
-                    // Format [https://...] — hapus kurung siku, jadiin link
                     .replace(/\[(https?:\/\/[^\]]+)\]/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')
-                    // URL biasa tanpa kurung
-                    .replace(/(?<!\href=")(https?:\/\/[^\s<>"]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
-                content = `<pre style="white-space:pre-wrap;">${linked}</pre>`;
+                    .replace(/(?<!href=")(https?:\/\/[^\s<>"]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+                msgBody.innerHTML = `<pre style="white-space:pre-wrap;font-family:inherit;">${linked}</pre>`;
+                // Style links di plain text
+                msgBody.querySelectorAll('a').forEach(a => {
+                    a.style.setProperty('color', '#1a73e8', 'important');
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                });
             } else {
-                content = '<em style="color:#888;">Tidak ada konten.</em>';
+                msgBody.innerHTML = '<em style="color:#888;">Tidak ada konten.</em>';
             }
-
-            document.getElementById('msgBody').innerHTML = content;
-
-            // Force all links: blue + open in new tab
-            document.querySelectorAll('#msgBody a').forEach(a => {
-                a.style.setProperty('color', '#1a73e8', 'important');
-                a.style.setProperty('text-decoration', 'underline', 'important');
-                a.target = '_blank';
-                a.rel = 'noopener noreferrer';
-                // Fallback: if href missing but there's an onclick, keep it
-                if (!a.href || a.href === '#') {
-                    a.style.cursor = 'pointer';
-                }
-            });
 
         } catch(e) {
             document.getElementById('msgBody').innerHTML = '<em style="color:#888;">Gagal memuat email.</em>';

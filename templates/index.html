@@ -744,7 +744,10 @@
 
         // re-render inbox to update active + unread state
         const resp0 = await fetch(`/api/inbox?email=${encodeURIComponent(currentEmail)}`);
-        if (resp0.ok) renderInbox(await resp0.json());
+        if (resp0.ok) {
+            const inboxData = await resp0.json();
+            if (Array.isArray(inboxData)) renderInbox(inboxData);
+        }
 
         document.getElementById('messagePlaceholder').style.display = 'none';
         document.getElementById('messageView').style.display = 'flex';
